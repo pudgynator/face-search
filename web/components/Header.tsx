@@ -1,4 +1,5 @@
 import FaceIcon from "@/components/FaceIcon";
+import { AddPhotosButton } from "@/components/AddPhotosButton";
 
 export function Header() {
     return (
@@ -9,12 +10,7 @@ export function Header() {
                     Face Search
                 </p>
             </div>
-            <button 
-                type="button" 
-                className="h-11 bg-transparent cursor-pointer border border-line-strong rounded-lg font-bold text-sm py-2 px-4 hover:bg-line"
-            >
-                + Add photos to collection
-            </button>
+            <AddPhotosButton />
         </div>
     )
 }

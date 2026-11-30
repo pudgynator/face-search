@@ -41,7 +41,14 @@ def get_embeddings(image: Image.Image) -> list[list[float]]:
     image = ImageOps.exif_transpose(image).convert("RGB")  # fix rotated phone photos
     image.thumbnail((MAX_SIDE, MAX_SIDE))
 
-    _, faces = _detector.align_multi(image)  # list of 112x112 aligned face crops
+ # Detectors miss strongly tilted heads, so if nothing is found
+    # we try again with the photo turned a little each way.
+    faces = []
+    for angle in (0, 25, -25):
+        candidate = image if angle == 0 else image.rotate(angle, expand=True)
+        _, faces = _detector.align_multi(candidate)
+        if len(faces) > 0:
+            break
     if len(faces) == 0:
         return []
 
