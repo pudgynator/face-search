@@ -1,3 +1,5 @@
+"use client"
+
 import UploadIcon from "@/components/UploadIcon";
 import { useRef, useState } from "react";
 
