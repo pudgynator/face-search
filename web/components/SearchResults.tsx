@@ -6,12 +6,15 @@ import type { SearchResult } from "@/lib/search-types";
 type Props = { 
     result: SearchResult; 
     threshold: number; 
-    onClear: () => void 
+    showAll: boolean;
+    onToggleShowAll: () => void;
 };
 
-export function SearchResults({ result, threshold, onClear }: Props) {
-    const shown = result.matches.filter(m => m.score >= threshold);
-    const hidden = result.total - shown.length;
+export function SearchResults({ result, threshold, showAll, onToggleShowAll }: Props) {
+    const passing = result.matches.filter(m => m.score >= threshold);
+    const shown = showAll ? result.matches : passing;
+    const hidden = result.matches.length - passing.length;
+
 
     return (
         <section className="flex-1 min-w-0">
@@ -37,17 +40,19 @@ export function SearchResults({ result, threshold, onClear }: Props) {
                 </div>
             )}
 
-            { hidden > 0 && (
-                <div className="flex flex-wrap justify-between items-center border-t border-line-strong py-4">
+            {hidden > 0 && (
+                <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-line-strong py-4">
                     <span className="text-sm text-muted">
-                        {hidden} other {hidden === 1 ? "photo is" : "photos are"} below the minimum similarity.
+                    {showAll
+                        ? `Showing every photo, including ${hidden} below the minimum similarity.`
+                        : `${hidden} other ${hidden === 1 ? "photo is" : "photos are"} below the minimum similarity.`}
                     </span>
-                    <button 
+                    <button
                         type="button"
-                        className="cursor-pointer py-3 underline underline-offset-4 text-sm text-ink hover:text-accent font-semibold" 
-                        onClick={onClear}
+                        onClick={onToggleShowAll}
+                        className="cursor-pointer py-3 text-sm font-semibold text-ink underline underline-offset-4 hover:text-accent"
                     >
-                        Show all {result.total} photos
+                        {showAll ? "Hide weak matches" : `Show all ${result.matches.length} photos`}
                     </button>
                 </div>
             )}

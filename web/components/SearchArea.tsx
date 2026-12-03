@@ -18,6 +18,7 @@ export function SearchArea({ children } : { children: ReactNode }) {
     const [threshold, setThreshold] = useState(0.4);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [showAll, setShowAll] = useState(false);
 
     async function handleNewPhoto(file: File) {
         setBusy(true);
@@ -38,6 +39,7 @@ export function SearchArea({ children } : { children: ReactNode }) {
                 URL.revokeObjectURL(result.previewUrl);
             };
 
+            setShowAll(false);
             setResult({
                 previewUrl: URL.createObjectURL(file),
                 fileName: file.name,
@@ -54,6 +56,7 @@ export function SearchArea({ children } : { children: ReactNode }) {
 
     function handleClear() {
         if (result) URL.revokeObjectURL(result.previewUrl);
+        setShowAll(false);
         setResult(null);
         setError(null);
     }
@@ -64,7 +67,10 @@ export function SearchArea({ children } : { children: ReactNode }) {
                 <SearchPanel
                     result={result}
                     threshold={threshold}
-                    onThresholdChange={setThreshold}
+                    onThresholdChange={(value => {
+                        setThreshold(value);
+                        setShowAll(false);
+                    })}
                     onNewPhoto={handleNewPhoto}
                     onClear={handleClear}
                     busy={busy}
@@ -73,7 +79,14 @@ export function SearchArea({ children } : { children: ReactNode }) {
             ) : (
                 <UploadPhoto onFile={handleNewPhoto} busy={busy} error={error} />
             )}
-            {result ? <SearchResults result={result} threshold={threshold} onClear={handleClear} /> : children}
+            {result ? 
+                <SearchResults 
+                    result={result} 
+                    threshold={threshold} 
+                    showAll={showAll}
+                    onToggleShowAll={() => setShowAll((current) => !current)}
+                /> 
+                : children}
         </div>
     )
 }
