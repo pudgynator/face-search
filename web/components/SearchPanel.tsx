@@ -18,7 +18,7 @@ export function SearchPanel({ result, threshold, onThresholdChange, onNewPhoto, 
 
     return (
         <aside className="flex w-full shrink-0 flex-col gap-2 md:w-[300px]">
-            <p className="uppercase text-muted text-xs font-semibold tracking-wider">
+            <p className="uppercase text-muted text-xs font-semibold tracking-wider pb-3">
                 your photo
             </p>
             {/* eslint-disable-next-line @next/next/no-img-element */}
