@@ -1,6 +1,5 @@
 'use client'
 
-import { Photo, PhotoCard } from "./PhotoCard";
 import { useRef } from "react";
 import type { SearchResult } from "@/lib/search-types";
 
