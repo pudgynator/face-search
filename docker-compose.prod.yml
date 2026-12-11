@@ -19,29 +19,23 @@ services:
     environment:
       DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@db:5432/facesearch
       FACE_SERVICE_URL: http://face-service:8000
+      SITE_USER: ${SITE_USER}
+      SITE_PASSWORD: ${SITE_PASSWORD}
     volumes:
       - uploads:/app/uploads
     depends_on:
       - db
       - face-service
 
-  caddy:
-    image: caddy:2
+  cloudflared:
+    image: cloudflare/cloudflared:latest
     restart: unless-stopped
-    ports:
-      - "80:80"
-      - "443:443"
+    command: tunnel --no-autoupdate run
     environment:
-      SITE_DOMAIN: ${SITE_DOMAIN}
-      SITE_USER: ${SITE_USER}
-      SITE_PASSWORD_HASH: ${SITE_PASSWORD_HASH}
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile
-      - caddy_data:/data
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN}
     depends_on:
       - web
 
 volumes:
   pgdata:
   uploads:
-  caddy_data:
