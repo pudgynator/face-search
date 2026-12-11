@@ -3,6 +3,9 @@
     "name": "face-search",
     "main": "worker/index.js",
     "compatibility_date": "2026-12-09",
+    "routes": [
+      { "pattern": "face-search.mariadobrydnyk.com", "custom_domain": true }
+    ],
     "vars": {
       "R2_BUCKET": "face-search-photos"
     },
