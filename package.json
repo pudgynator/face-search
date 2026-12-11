@@ -1,0 +1,24 @@
+{
+  "name": "face-search",
+  "version": "1.0.0",
+  "description": "A web app that stores a collection of photos of people and lets you upload a picture to find every photo in the collection that contains the same face.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pudgynator/face-search.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/pudgynator/face-search/issues"
+  },
+  "homepage": "https://github.com/pudgynator/face-search#readme",
+  "devDependencies": {
+    "wrangler": "^4.173.1"
+  }
+}
