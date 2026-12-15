@@ -9,7 +9,12 @@ export function Header() {
                 <FaceIcon className="h-6 w-6 text-accent" />
                 <span className="font-bold">Face Search</span>
             </Link>
-            <AddPhotosButton />
+            <div className="flex items-center gap-3">
+                <AddPhotosButton />
+                <a href="/logout" className="text-sm font-semibold text-muted hover:text-ink">
+                    Log out
+                </a>
+            </div>
         </div>
     )
 }
