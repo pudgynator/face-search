@@ -1,4 +1,7 @@
 import { DurableObject } from "cloudflare:workers";
+import loginHtml from "./login.html";
+import loginCss from "./login.css";
+
 
 const PORT = 3000;
 const SLEEP_AFTER_MS = 10 * 60 * 1000; 
@@ -88,33 +91,125 @@ export class AppContainer extends DurableObject {
   }
 }
 
-function isAuthorized(request, env) {
-    if (!env.SITE_USER || !env.SITE_PASSWORD) return true;
+const SESSION_DAYS = 7;
+const encoder = new TextEncoder();
 
-    const header = request.headers.get("authorization") ?? "";
-    if (!header.startsWith("Basic ")) return false;
-
-    let decoded;
-    try {
-        decoded = atob(header.slice(6));
-    } catch {
-        return false;
-    }
-    const separator = decoded.indexOf(":");
-    return (
-        decoded.slice(0, separator) === env.SITE_USER &&
-        decoded.slice(separator + 1) === env.SITE_PASSWORD
+function hmacKey(secret) {
+  return crypto.subtle.importKey(
+    "raw",
+    encoder.encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign", "verify"]
   );
 }
 
-export default {
-  async fetch(request, env) {
-    if (!isAuthorized(request, env)) {
-        return new Response("Login required", {
-            status: 401,
-            headers: { "WWW-Authenticate": 'Basic realm="Face Search"' },
-        });
+function toHex(buffer) {
+  return [...new Uint8Array(buffer)]
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+function fromHex(hex) {
+  const bytes = new Uint8Array(Math.floor(hex.length / 2));
+  for (let i = 0; i < bytes.length; i++) {
+    bytes[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+  }
+  return bytes;
+}
+
+async function createSession(env) {
+    const expires = String(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000);
+    const signature = await crypto.subtle.sign(
+        "HMAC",
+        await hmacKey(env.SESSION_SECRET),
+        encoder.encode(expires)
+    );
+    return `${expires}.${toHex(signature)}`;
+}
+
+function loginPage(error = "", status = 200) {
+    const html = loginHtml
+        .replace("/*STYLES*/", () => loginCss)
+        .replace("<!--ERROR-->", error ? `<p class="error" role="alert">${error}</p>` : "");
+  
+    return new Response(html, {
+        status,
+        headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
+    });
+}
+
+async function hasValidSession(request, env) {
+    const cookies = request.headers.get("cookie") ?? "";
+    const match = cookies.match(/(?:^|;\s*)session=([^;]+)/);
+    if (!match) return false;
+
+    const [expires, signature] = match[1].split(".");
+    if (!/^\d+$/.test(expires ?? "") || !/^[0-9a-f]+$/.test(signature ?? "")) return false;
+    if (Number(expires) < Date.now()) return false;
+
+    return crypto.subtle.verify(
+        "HMAC",
+        await hmacKey(env.SESSION_SECRET),
+        fromHex(signature),
+        encoder.encode(expires)
+    );
+}
+
+async function handleLogin(request, env) {
+    const form = await request.formData();
+    const correct =
+      form.get("username") === env.SITE_USER && form.get("password") === env.SITE_PASSWORD;
+  
+    if (!correct) {
+        await scheduler.wait(1000); 
+        return loginPage("Wrong username or password.", 401);
     }
-    return env.APP.getByName("main").fetch(request);
-  },
-};
+  
+    const maxAge = SESSION_DAYS * 24 * 60 * 60;
+    return new Response(null, {
+        status: 303,
+        headers: {
+            Location: "/",
+            "Set-Cookie": `session=${await createSession(env)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`,
+        },
+    });
+}
+
+function handleLogout() {
+    return new Response(null, {
+      status: 303,
+      headers: {
+        Location: "/login",
+        "Set-Cookie": "session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0",
+      },
+    });
+}
+
+export default {
+    async fetch(request, env) {
+        const app = () => env.APP.getByName("main").fetch(request);
+    
+        if (!env.SITE_USER || !env.SITE_PASSWORD) return app();
+    
+        if (!env.SESSION_SECRET) {
+            return new Response("Login is not set up: SESSION_SECRET is missing.", { status: 500 });
+        }
+    
+        const url = new URL(request.url);
+    
+        if (url.pathname === "/login") {
+            return request.method === "POST" ? handleLogin(request, env) : loginPage();
+        }
+        if (url.pathname === "/logout") return handleLogout();
+    
+        if (!(await hasValidSession(request, env))) {
+            if (request.method === "GET" && !url.pathname.startsWith("/api/")) {
+            return Response.redirect(new URL("/login", url).toString(), 302);
+            }
+            return new Response("Login required", { status: 401 });
+        }
+    
+        return app();
+    },
+  };

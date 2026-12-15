@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Log in | Face Search</title>
+    <style>/*STYLES*/</style>
+  </head>
+  <body>
+    <main>
+      <div class="brand">
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 28 28"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path
+            d="M4 9V6a2 2 0 0 1 2-2h3M19 4h3a2 2 0 0 1 2 2v3M24 19v3a2 2 0 0 1-2 2h-3M9 24H6a2 2 0 0 1-2-2v-3"
+          />
+          <circle cx="14" cy="12" r="3.5" />
+          <path d="M8.5 20c1-3 3-4.5 5.5-4.5s4.5 1.5 5.5 4.5" />
+        </svg>
+        Face Search
+      </div>
+      <h1>Log in</h1>
+      <p class="hint">
+        This demo is private. Enter the username and password you were given.
+      </p>
+      <form method="post" action="/login">
+        <!--ERROR-->
+        <label>
+            Username
+          <input name="username" autocomplete="username" required autofocus/>
+        </label>
+        <label>
+            Password
+            <input
+                name="password"
+                type="password"
+                autocomplete="current-password"
+                required
+            />
+        </label>
+        <button type="submit">Log in</button>
+      </form>
+    </main>
+  </body>
+</html>
